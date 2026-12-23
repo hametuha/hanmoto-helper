@@ -200,7 +200,7 @@ class InventoryExporter {
 	 * @return string
 	 */
 	private function raw_title( $post_id ) {
-		return (string) get_post_field( 'post_title', $post_id, 'raw' );
+		return html_entity_decode( (string) get_post_field( 'post_title', $post_id, 'raw' ), ENT_QUOTES );
 	}
 
 	/**
