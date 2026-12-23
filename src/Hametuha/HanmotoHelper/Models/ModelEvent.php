@@ -208,14 +208,6 @@ class ModelEvent extends Singleton {
 							return 0 <= $val && 100 >= $val;
 						},
 					],
-					'paid_at'          => [
-						'type'                => 'int',
-						'description'         => __( '清算日', 'hanmoto' ),
-						'required'            => true,
-						'validation_callback' => function ( $val ) {
-							return 0 <= $val;
-						},
-					],
 					'transaction_type' => [
 						'type'                => 'int',
 						'description'         => __( '取引種別', 'hanmoto' ),
@@ -268,11 +260,7 @@ class ModelEvent extends Singleton {
 					] as $key => $val ) {
 						update_post_meta( $post_id, '_' . $key, $val );
 					}
-					$date = new \DateTime( $parent->post_date, wp_timezone() );
-					if ( $reqeust->get_param( 'paid_at' ) ) {
-						$date->add( new \DateInterval( 'P%dM' ) );
-					}
-					update_post_meta( $post_id, '_capture_at', $date->format( 'Y-m-t' ) );
+					ModelTransactionType::get_instance()->fill_capture_at( $post_id );
 					$response = ModelInventory::get_instance()->to_rest_response( $post_id );
 					return is_wp_error( $response ) ? $response : new \WP_REST_Response( $response );
 				},

@@ -159,6 +159,134 @@ class Commands extends \WP_CLI_Command {
 	}
 
 	/**
+	 * Export changes of inventory.
+	 *
+	 * The output contains suppliers and prices. Do not save it in a public directory.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--start=<date>]
+	 * : First date(Y-m-d) to export. This date is included.
+	 *
+	 * [--end=<date>]
+	 * : Last date(Y-m-d) to export. This date is included.
+	 *
+	 * [--format=<format>]
+	 * : Output format.
+	 * ---
+	 * default: csv
+	 * options:
+	 *   - csv
+	 *   - table
+	 *   - json
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp hanmoto inventory-export --start=2022-04-01 --end=2023-03-31 > ~/ledger.csv
+	 *
+	 * @subcommand inventory-export
+	 * @param array $args       Command arguments.
+	 * @param array $assoc_args Command options.
+	 * @return void
+	 */
+	public function inventory_export( $args, $assoc_args ) {
+		$this->require_order_manager();
+		$start = $this->get_date_option( $assoc_args, 'start' );
+		$end   = $this->get_date_option( $assoc_args, 'end' );
+		if ( $start && $end && $start > $end ) {
+			\WP_CLI::error( __( '開始日が終了日より後になっています。', 'hanmoto' ) );
+		}
+		$rows = ( new InventoryExporter() )->get_ledger( $start, $end );
+		$this->output_rows( $assoc_args['format'] ?? 'csv', $rows, InventoryExporter::LEDGER_COLUMNS );
+	}
+
+	/**
+	 * Export stock of each product at the end of the date.
+	 *
+	 * This is the sum of inventory changes, not the stock quantity of WooCommerce.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --date=<date>
+	 * : Date(Y-m-d) to count. Changes on this date are included.
+	 *
+	 * [--format=<format>]
+	 * : Output format.
+	 * ---
+	 * default: csv
+	 * options:
+	 *   - csv
+	 *   - table
+	 *   - json
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp hanmoto stock-export --date=2023-03-31 > ~/stock.csv
+	 *
+	 * @subcommand stock-export
+	 * @param array $args       Command arguments.
+	 * @param array $assoc_args Command options.
+	 * @return void
+	 */
+	public function stock_export( $args, $assoc_args ) {
+		$this->require_order_manager();
+		$rows = ( new InventoryExporter() )->get_stocks( $this->get_date_option( $assoc_args, 'date' ) );
+		$this->output_rows( $assoc_args['format'] ?? 'csv', $rows, InventoryExporter::STOCK_COLUMNS );
+	}
+
+	/**
+	 * Stop if the order manager is disabled.
+	 *
+	 * Without it, taxonomies are not registered and suppliers would be silently empty.
+	 *
+	 * @return void
+	 */
+	private function require_order_manager() {
+		if ( ! post_type_exists( 'inventory' ) || ! taxonomy_exists( 'supplier' ) || ! taxonomy_exists( 'transaction_type' ) ) {
+			\WP_CLI::error( __( '受発注管理が無効です。WooCommerceと受発注管理を有効にしてから実行してください。', 'hanmoto' ) );
+		}
+	}
+
+	/**
+	 * Output rows.
+	 *
+	 * WP-CLI prepends a quote to negative numbers in CSV, so they are no longer numbers.
+	 *
+	 * @param string   $format  csv, table or json.
+	 * @param array[]  $rows    Rows to output.
+	 * @param string[] $columns Columns to output.
+	 * @return void
+	 */
+	private function output_rows( $format, $rows, $columns ) {
+		if ( 'csv' !== $format ) {
+			\WP_CLI\Utils\format_items( $format, $rows, $columns );
+			return;
+		}
+		InventoryExporter::write_csv( STDOUT, $rows, $columns );
+	}
+
+	/**
+	 * Get date from options. Stop if the date is invalid.
+	 *
+	 * @param array  $assoc_args Command options.
+	 * @param string $key        Option name.
+	 * @return string Empty if not specified.
+	 */
+	private function get_date_option( $assoc_args, $key ) {
+		if ( ! isset( $assoc_args[ $key ] ) ) {
+			return '';
+		}
+		$value = (string) $assoc_args[ $key ];
+		$date  = \DateTime::createFromFormat( '!Y-m-d', $value );
+		if ( ! $date || $date->format( 'Y-m-d' ) !== $value ) {
+			\WP_CLI::error( __( '日付形式が不正です。', 'hanmoto' ) . ' --' . $key . '=' . $value );
+		}
+		return $value;
+	}
+
+	/**
 	 * Swap 番線(line_code) and 書店コード(shop_code) of bookshops which have them in reverse.
 	 *
 	 * The CSV importer used to save「取次書店コード」as line_code and「作業コード」as shop_code,

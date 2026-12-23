@@ -303,7 +303,7 @@ const OrderRow = ( { order, index, onUpdate, onRemove, onDuplicate, sources } ) 
 						type="text"
 						value={ order.inCharge }
 						onChange={ ( e ) => updateField( 'inCharge', e.target.value ) }
-						placeholder={ __( '担当者名', 'hanmoto' ) }
+						placeholder={ __( '敬称不要', 'hanmoto' ) }
 						aria-label={ __( '担当', 'hanmoto' ) }
 					/>
 				</div>
