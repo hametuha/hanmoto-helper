@@ -5,11 +5,6 @@ includes:
 parameters:
     level: 5
     ignoreErrors:
-        # esc_attr / esc_html はscalarを安全に文字列化するWP escape関数。
-        # phpstan-wordpressのstubがstring限定なので、int/floatを渡すパターンを許容する。
-        -
-            message: '#^Parameter \#1 \$text of function esc_(attr|html) expects string, [\w|]+ given\.$#'
-            identifier: argument.type
         # has_term はWP_Termオブジェクトも実装上は受け付ける（term_idで判定）。
         -
             message: '#^Parameter \#1 \$term of function has_term expects array\|int\|string, WP_Term given\.$#'
