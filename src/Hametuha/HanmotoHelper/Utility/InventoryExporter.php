@@ -132,6 +132,13 @@ class InventoryExporter {
 			$args['date_query'] = [ array_merge( $date_query, [ 'inclusive' => true ] ) ];
 		}
 		$query = new \WP_Query( $args );
+		// Load products and events at once, because the query caches only inventories.
+		$related = [];
+		foreach ( $query->posts as $post ) {
+			$related[] = $post->post_parent;
+			$related[] = (int) get_post_meta( $post->ID, '_group', true );
+		}
+		_prime_post_caches( array_unique( array_filter( $related ) ), false, true );
 		return $query->posts;
 	}
 

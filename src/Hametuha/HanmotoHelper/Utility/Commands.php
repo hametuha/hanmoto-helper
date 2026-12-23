@@ -191,6 +191,7 @@ class Commands extends \WP_CLI_Command {
 	 * @return void
 	 */
 	public function inventory_export( $args, $assoc_args ) {
+		$this->require_order_manager();
 		$start = $this->get_date_option( $assoc_args, 'start' );
 		$end   = $this->get_date_option( $assoc_args, 'end' );
 		if ( $start && $end && $start > $end ) {
@@ -230,8 +231,22 @@ class Commands extends \WP_CLI_Command {
 	 * @return void
 	 */
 	public function stock_export( $args, $assoc_args ) {
+		$this->require_order_manager();
 		$rows = ( new InventoryExporter() )->get_stocks( $this->get_date_option( $assoc_args, 'date' ) );
 		$this->output_rows( $assoc_args['format'] ?? 'csv', $rows, InventoryExporter::STOCK_COLUMNS );
+	}
+
+	/**
+	 * Stop if the order manager is disabled.
+	 *
+	 * Without it, taxonomies are not registered and suppliers would be silently empty.
+	 *
+	 * @return void
+	 */
+	private function require_order_manager() {
+		if ( ! post_type_exists( 'inventory' ) || ! taxonomy_exists( 'supplier' ) || ! taxonomy_exists( 'transaction_type' ) ) {
+			\WP_CLI::error( __( '受発注管理が無効です。WooCommerceと受発注管理を有効にしてから実行してください。', 'hanmoto' ) );
+		}
 	}
 
 	/**
