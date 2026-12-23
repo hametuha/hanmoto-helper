@@ -61,6 +61,27 @@ class ModelOrder extends Singleton {
 			'show_admin_column' => true,
 			'meta_box_cb'       => $this->hierarchical_radio( 'source', __( '注文経路', 'hanmoto' ) ),
 		] );
+		// 編集画面・CSV・RESTのどこから保存しても敬称なしに揃うよう、メタの側で正規化する。
+		register_post_meta( self::post_type(), '_in_charge_of', [
+			'type'              => 'string',
+			'single'            => true,
+			'sanitize_callback' => [ $this, 'sanitize_in_charge' ],
+		] );
+	}
+
+	/**
+	 * Remove honorific from the name of the person in charge.
+	 *
+	 * 短冊の印刷時に「様」を足すので、保存するときは末尾の「様」を取り除く。
+	 * 「殿」「氏」「さん」は名前の一部かもしれない（例・鵜殿）ので残す。
+	 *
+	 * @param mixed $name Name of the person in charge.
+	 * @return string
+	 */
+	public function sanitize_in_charge( $name ) {
+		$name = sanitize_text_field( (string) $name );
+		// 不正なUTF-8ではnullが返るので、元の値を使う。
+		return preg_replace( '/[\s　]*(様|さま|サマ)?[\s　]*\z/u', '', $name, 1 ) ?? $name;
 	}
 
 	/**
@@ -144,8 +165,10 @@ class ModelOrder extends Singleton {
 				<?php esc_html_e( '担当者', 'hanmoto' ); ?>
 				<br />
 				<input type="text" name="in_charge_of" value="<?php echo esc_attr( get_post_meta( $post->ID, '_in_charge_of', true ) ); ?>"
-					placeholder="<?php esc_attr_e( '例・破滅太郎様', 'hanmoto' ); ?>" />
+					placeholder="<?php esc_attr_e( '例・破滅太郎', 'hanmoto' ); ?>" />
 			</label>
+			<br />
+			<span class="description"><?php esc_html_e( '敬称は不要です。短冊には自動で「様」が付きます。', 'hanmoto' ); ?></span>
 		</p>
 		<?php
 	}

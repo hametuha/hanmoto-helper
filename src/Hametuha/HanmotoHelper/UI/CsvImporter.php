@@ -175,6 +175,8 @@ class CsvImporter extends Singleton {
 					?>
 					<br />
 					<?php esc_html_e( '受注日・書店・書籍・冊数が一致する注文が既にある行はスキップするので、繰り返し実行しても二重登録されません。', 'hanmoto' ); ?>
+					<br />
+					<?php esc_html_e( '担当者（in_charge）に敬称は不要です。末尾の「様」は取り除いて登録し、短冊には自動で「様」が付きます。', 'hanmoto' ); ?>
 				</p>
 				<?php submit_button( __( 'インポート実行', 'hanmoto' ) ); ?>
 			</form>
