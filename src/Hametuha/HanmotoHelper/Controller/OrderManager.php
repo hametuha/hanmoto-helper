@@ -10,6 +10,7 @@ use Hametuha\HanmotoHelper\Models\ModelItem;
 use Hametuha\HanmotoHelper\Models\ModelOrder;
 use Hametuha\HanmotoHelper\Models\ModelOrderFax;
 use Hametuha\HanmotoHelper\Models\ModelSupplier;
+use Hametuha\HanmotoHelper\Models\ModelTransactionType;
 use Hametuha\HanmotoHelper\Pattern\Singleton;
 use Hametuha\HanmotoHelper\Rest\RestBookSearch;
 use Hametuha\HanmotoHelper\Rest\RestInventoryStats;
@@ -41,6 +42,7 @@ class OrderManager extends Singleton {
 		// Inventory.
 		ModelEvent::get_instance();
 		ModelInventory::get_instance();
+		ModelTransactionType::get_instance();
 		ModelDelivery::get_instance();
 		ModelSupplier::get_instance();
 		ModelOrder::get_instance();

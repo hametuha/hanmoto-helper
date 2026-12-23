@@ -584,6 +584,7 @@ class ModelInventory extends Singleton {
 			update_post_meta( $post_id, '_' . $key, $value );
 		}
 		update_post_meta( $post_id, '_group', (int) filter_input( INPUT_POST, 'group' ) );
+		ModelTransactionType::get_instance()->fill_capture_at( $post_id );
 	}
 
 	/**
@@ -698,31 +699,8 @@ class ModelInventory extends Singleton {
 						<?php esc_html_e( '請求〆日を過ぎています。入金を確認のうえ実現日を入力してください。', 'hanmoto' ); ?>
 					</span>
 				<?php endif; ?>
-				<span style="display: inline-block; margin-left: 10px;">
-				<?php
-				$dates = [
-					0  => __( '当月末', 'hanmoto' ),
-					1  => __( '翌月末', 'hanmoto' ),
-					6  => __( '6ヶ月後月末', 'hanmoto' ),
-					12 => __( '1年後月末', 'hanmoto' ),
-				];
-				$now   = $post->post_date;
-				foreach ( $dates as $month => $label ) :
-					try {
-						$date = new \DateTime( $now );
-					} catch ( \Exception $e ) {
-						continue 1;
-					}
-					if ( $month ) {
-						$date->modify( sprintf( '+%d month', $month ) );
-					}
-					$date = $date->format( 'Y-m-t' );
-					?>
-					<span>
-						<?php echo esc_html( $label ); ?>
-						<code><?php echo esc_html( $date ); ?></code>
-					</span>
-				<?php endforeach; ?>
+				<span class="description" style="display: inline-block; margin-left: 10px;">
+					<?php esc_html_e( '空欄で保存すると、取引種別に設定した請求〆日が入ります。', 'hanmoto' ); ?>
 				</span>
 			</p>
 			<p>

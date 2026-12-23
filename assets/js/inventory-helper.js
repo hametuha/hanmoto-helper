@@ -6,7 +6,7 @@
  */
 
 const { render, createRoot, useState, useEffect } = wp.element;
-const { Button, TextControl, SelectControl, Flex, FlexItem } = wp.components;
+const { Button, TextControl, Flex, FlexItem } = wp.components;
 const { ProductSelector, TransactionSelector, InventoryAndStock } = hanmoto;
 const { __ } = wp.i18n;
 
@@ -19,7 +19,6 @@ const InventoryForm = ( props ) => {
 		amount: 0,
 		margin: 63,
 		tax: 10,
-		paid_at: 0,
 		transaction_type: 0,
 	} );
 	return (
@@ -48,29 +47,6 @@ const InventoryForm = ( props ) => {
 				<FlexItem>
 					<TransactionSelector term-id={ inventory.transaction_type }
 						onChange={ ( id ) => setInventory( { ...inventory, transaction_type: parseInt( id ) } ) } />
-				</FlexItem>
-				<FlexItem>
-					<SelectControl label={ __( '清算日', 'hanmoto' ) } value={ inventory.paid_at }
-						onChange={ ( paid_at ) => setInventory( { ...inventory, paid_at: parseInt( paid_at ) } ) }
-						options={ [
-							{
-								value: 0,
-								label: __( '当日', 'hanmoto' ),
-							},
-							{
-								value: 1,
-								label: __( '翌月末日', 'hanmoto' ),
-							},
-							{
-								value: 6,
-								label: __( '六ヶ月後末日', 'hanmoto' ),
-							},
-							{
-								value: 12,
-								label: __( '一年後月末日', 'hanmoto' ),
-							},
-						] }
-					/>
 				</FlexItem>
 			</Flex>
 
@@ -114,7 +90,7 @@ const InventoryContainer = ( { post } ) => {
 									<small>{ inventory.unit_price }円
 										× { inventory.amount }冊（料率{ inventory.margin }%）</small>
 									＝<span style={ { color: ( subtotal > 0 ? 'green' : 'red' ) } }>&yen; { subtotal }</span>
-									<span>（{ inventory.transaction_type_label } @ { inventory.capture_at }）</span>
+									<span>（{ inventory.transaction_type_label } @ { inventory.capture_at || __( '請求〆日なし', 'hanmoto' ) }）</span>
 									<InventoryAndStock inventory={ inventory } onChange={ ( updated ) => {
 										setInventories( inventories.map( ( i ) => i.id === updated.id ? updated : i ) );
 									} } />
