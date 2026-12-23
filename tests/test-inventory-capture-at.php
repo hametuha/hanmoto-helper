@@ -72,6 +72,25 @@ class Test_Inventory_Capture_At extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Same day payment is also realized.
+	 */
+	public function test_same_day() {
+		$post_id = $this->create_inventory( '2026-01-15', ModelTransactionType::SAME_DAY );
+		ModelTransactionType::get_instance()->fill_capture_at( $post_id );
+		$this->assertSame( '2026-01-15', get_post_meta( $post_id, '_capture_at', true ) );
+		$this->assertSame( '2026-01-15', get_post_meta( $post_id, '_realized_at', true ) );
+	}
+
+	/**
+	 * Deferred payment is not realized yet.
+	 */
+	public function test_month_end_is_not_realized() {
+		$post_id = $this->create_inventory( '2026-01-15', '0' );
+		ModelTransactionType::get_instance()->fill_capture_at( $post_id );
+		$this->assertSame( '', get_post_meta( $post_id, '_realized_at', true ) );
+	}
+
+	/**
 	 * Existing date is kept.
 	 */
 	public function test_keep_existing_date() {
