@@ -81,7 +81,7 @@ class ModelOrder extends Singleton {
 	public function sanitize_in_charge( $name ) {
 		$name = sanitize_text_field( (string) $name );
 		// 不正なUTF-8ではnullが返るので、元の値を使う。
-		return preg_replace( '/[\s　]*(様|さま|サマ)?[\s　]*\z/u', '', $name, 1 ) ?? $name;
+		return preg_replace( '/(?:[\s　]|様|さま|サマ)+\z/u', '', $name ) ?? $name;
 	}
 
 	/**

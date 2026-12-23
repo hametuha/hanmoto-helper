@@ -51,6 +51,7 @@ class Test_Order_In_Charge extends WP_UnitTestCase {
 			'full width space' => [ '破滅　太郎　様　', '破滅　太郎', '破滅　太郎様' ],
 			'hiragana'         => [ '破滅さま', '破滅', '破滅様' ],
 			'katakana'         => [ '破滅サマ', '破滅', '破滅様' ],
+			'duplicated'       => [ '破滅太郎さま 様', '破滅太郎', '破滅太郎様' ],
 			'not at the end'   => [ '様子太郎', '様子太郎', '様子太郎様' ],
 			'part of name'     => [ '鵜殿', '鵜殿', '鵜殿' ],
 			'san is kept'      => [ '破滅さん', '破滅さん', '破滅さん' ],
