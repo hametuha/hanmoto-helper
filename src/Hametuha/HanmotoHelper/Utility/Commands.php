@@ -171,6 +171,9 @@ class Commands extends \WP_CLI_Command {
 	 * [--end=<date>]
 	 * : Last date(Y-m-d) to export. This date is included.
 	 *
+	 * [--isbn-only]
+	 * : Export only products with ISBN.
+	 *
 	 * [--format=<format>]
 	 * : Output format.
 	 * ---
@@ -197,7 +200,7 @@ class Commands extends \WP_CLI_Command {
 		if ( $start && $end && $start > $end ) {
 			\WP_CLI::error( __( '開始日が終了日より後になっています。', 'hanmoto' ) );
 		}
-		$rows = ( new InventoryExporter() )->get_ledger( $start, $end );
+		$rows = ( new InventoryExporter() )->get_ledger( $start, $end, ! empty( $assoc_args['isbn-only'] ) );
 		$this->output_rows( $assoc_args['format'] ?? 'csv', $rows, InventoryExporter::LEDGER_COLUMNS );
 	}
 
@@ -210,6 +213,9 @@ class Commands extends \WP_CLI_Command {
 	 *
 	 * --date=<date>
 	 * : Date(Y-m-d) to count. Changes on this date are included.
+	 *
+	 * [--isbn-only]
+	 * : Export only products with ISBN.
 	 *
 	 * [--format=<format>]
 	 * : Output format.
@@ -232,7 +238,7 @@ class Commands extends \WP_CLI_Command {
 	 */
 	public function stock_export( $args, $assoc_args ) {
 		$this->require_order_manager();
-		$rows = ( new InventoryExporter() )->get_stocks( $this->get_date_option( $assoc_args, 'date' ) );
+		$rows = ( new InventoryExporter() )->get_stocks( $this->get_date_option( $assoc_args, 'date' ), ! empty( $assoc_args['isbn-only'] ) );
 		$this->output_rows( $assoc_args['format'] ?? 'csv', $rows, InventoryExporter::STOCK_COLUMNS );
 	}
 

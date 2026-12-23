@@ -53,23 +53,25 @@ class InventoryExporter {
 	/**
 	 * Get rows of the ledger. Both dates are included.
 	 *
-	 * @param string $start Y-m-d. Empty means no limit.
-	 * @param string $end   Y-m-d. Empty means no limit.
+	 * @param string $start     Y-m-d. Empty means no limit.
+	 * @param string $end       Y-m-d. Empty means no limit.
+	 * @param bool   $isbn_only If true, only products with ISBN.
 	 * @return array[]
 	 */
-	public function get_ledger( $start = '', $end = '' ) {
-		return array_map( [ $this, 'to_ledger_row' ], $this->get_inventories( $start, $end ) );
+	public function get_ledger( $start = '', $end = '', $isbn_only = false ) {
+		return array_map( [ $this, 'to_ledger_row' ], $this->get_inventories( $start, $end, $isbn_only ) );
 	}
 
 	/**
 	 * Get stock of each product at the end of the date.
 	 *
-	 * @param string $date Y-m-d.
+	 * @param string $date      Y-m-d.
+	 * @param bool   $isbn_only If true, only products with ISBN.
 	 * @return array[]
 	 */
-	public function get_stocks( $date ) {
+	public function get_stocks( $date, $isbn_only = false ) {
 		$stocks = [];
-		foreach ( $this->get_inventories( '', $date ) as $post ) {
+		foreach ( $this->get_inventories( '', $date, $isbn_only ) as $post ) {
 			$product_id = $post->post_parent;
 			if ( ! isset( $stocks[ $product_id ] ) ) {
 				$stocks[ $product_id ] = array_merge( $this->product_columns( $product_id ), [
@@ -108,11 +110,12 @@ class InventoryExporter {
 	/**
 	 * Get inventories in the period.
 	 *
-	 * @param string $start Y-m-d.
-	 * @param string $end   Y-m-d.
+	 * @param string $start     Y-m-d.
+	 * @param string $end       Y-m-d.
+	 * @param bool   $isbn_only If true, only products with ISBN.
 	 * @return \WP_Post[]
 	 */
-	private function get_inventories( $start, $end ) {
+	private function get_inventories( $start, $end, $isbn_only ) {
 		$args       = [
 			'post_type'      => 'inventory',
 			// Scheduled ones are counted as same as ModelInventory::get_stock().
@@ -139,7 +142,12 @@ class InventoryExporter {
 			$related[] = (int) get_post_meta( $post->ID, '_group', true );
 		}
 		_prime_post_caches( array_unique( array_filter( $related ) ), false, true );
-		return $query->posts;
+		if ( ! $isbn_only ) {
+			return $query->posts;
+		}
+		return array_values( array_filter( $query->posts, function ( $post ) {
+			return '' !== $this->product_columns( $post->post_parent )['isbn'];
+		} ) );
 	}
 
 	/**

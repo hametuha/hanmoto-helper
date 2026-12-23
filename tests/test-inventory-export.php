@@ -113,6 +113,26 @@ class Test_Inventory_Export extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Products without ISBN are excluded only if specified.
+	 */
+	public function test_isbn_only() {
+		$book  = self::factory()->post->create();
+		$goods = self::factory()->post->create();
+		$blank = self::factory()->post->create();
+		update_post_meta( $book, 'hanmoto_isbn', '9780000000000' );
+		update_post_meta( $blank, 'hanmoto_isbn', '' );
+		// 0 means that the product is not set.
+		foreach ( [ $goods, $book, $blank, 0 ] as $product_id ) {
+			$this->create_inventory( $product_id, '2026-03-01 10:00:00', [ 'amount' => 10 ] );
+		}
+		$exporter = new InventoryExporter();
+		$this->assertCount( 4, $exporter->get_ledger() );
+		$this->assertCount( 4, $exporter->get_stocks( '2026-03-31' ) );
+		$this->assertSame( [ $book ], wp_list_pluck( $exporter->get_ledger( '', '', true ), 'product_id' ) );
+		$this->assertSame( [ $book ], wp_list_pluck( $exporter->get_stocks( '2026-03-31', true ), 'product_id' ) );
+	}
+
+	/**
 	 * Negative numbers are numbers, and formulas are escaped.
 	 */
 	public function test_write_csv() {

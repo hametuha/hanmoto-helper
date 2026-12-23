@@ -59,6 +59,8 @@ wp hanmoto inventory-export --start=2026-04-01 --end=2027-03-31 > ~/ledger.csv
 wp hanmoto stock-export --date=2027-03-31 > ~/stock.csv
 ```
 
+どちらのコマンドも `--isbn-only` を付けると、ISBNが登録された商品だけを出力します。
+
 出力には取引先名と金額が含まれます。公開ディレクトリには保存しないでください。ほかのコマンドは `wp help hanmoto` で確認できます。
 
 <!-- only:github/ -->
